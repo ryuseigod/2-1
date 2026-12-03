@@ -1,0 +1,419 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1/2 CHALLENGE</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,"Noto Sans JP",sans-serif;
+ color:#20365b;
+ background:linear-gradient(135deg,#8de3ff,#d9f7ff,#fff4cf);
+ min-height:100vh;
+}
+header{
+ background:#ffffffdd;
+ padding:16px 22px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ box-shadow:0 3px 15px #528ab033;
+ flex-wrap:wrap;
+ gap:10px;
+}
+.logo{font-size:23px;font-weight:1000;color:#237bd8}
+.header-info{font-weight:bold;color:#46709c}
+main{max-width:1000px;margin:auto;padding:22px}
+.panel{
+ background:#ffffffed;
+ border:2px solid #fff;
+ border-radius:22px;
+ padding:22px;
+ margin-bottom:18px;
+ box-shadow:0 8px 25px #528ab033;
+}
+.top{text-align:center}
+h1{font-size:clamp(35px,7vw,58px);margin:8px;color:#2585e8}
+.subtitle{color:#6c91b8;font-weight:bold}
+.progress{
+ font-size:clamp(42px,9vw,75px);
+ font-weight:1000;
+ color:#236fd0;
+ background:#e5f3ff;
+ border-radius:20px;
+ padding:12px;
+ margin:18px auto;
+ max-width:470px;
+}
+.odds{
+ font-size:22px;
+ font-weight:900;
+ color:#f0a526;
+ margin:15px;
+}
+.bar{
+ height:17px;
+ background:#dceaf8;
+ border-radius:20px;
+ overflow:hidden;
+ max-width:600px;
+ margin:15px auto;
+}
+.bar-inner{
+ height:100%;
+ width:0%;
+ background:linear-gradient(90deg,#42b9ff,#7764ff);
+ transition:width .3s;
+}
+.choices{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:18px;
+ margin:25px 0;
+}
+.choice{
+ min-height:155px;
+ font-size:38px;
+ font-weight:1000;
+ border:5px solid white;
+ border-radius:25px;
+ color:white;
+ box-shadow:0 8px 0 #0002;
+ transition:.15s;
+}
+.choice:active{transform:translateY(5px);box-shadow:0 3px 0 #0002}
+.red{background:linear-gradient(145deg,#ff7777,#ec344f)}
+.blue{background:linear-gradient(145deg,#58c9ff,#2875ef)}
+.choice small{display:block;font-size:14px;margin-top:8px}
+.status{
+ text-align:center;
+ font-size:21px;
+ font-weight:bold;
+ min-height:35px;
+ margin:12px;
+}
+.auto-title{text-align:center;color:#237bd8}
+.auto-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:15px;
+}
+.field{
+ background:#eff7ff;
+ padding:15px;
+ border-radius:15px;
+}
+.field label{display:block;font-weight:bold;margin-bottom:9px}
+.field select,.field input{
+ width:100%;
+ padding:12px;
+ border-radius:10px;
+ border:1px solid #a9c8ed;
+ background:white;
+ color:#24466c;
+ font-size:16px;
+}
+.toggle{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ justify-content:center;
+ font-weight:bold;
+ margin:15px;
+}
+.toggle input{width:23px;height:23px}
+.primary{
+ display:block;
+ width:100%;
+ padding:16px;
+ border:0;
+ border-radius:15px;
+ background:linear-gradient(100deg,#26c985,#16a96d);
+ color:white;
+ font-size:20px;
+ font-weight:bold;
+ cursor:pointer;
+ margin-top:15px;
+}
+.secondary{
+ background:#6d91c5;
+ color:white;
+ border:0;
+ padding:12px 20px;
+ border-radius:12px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.note{font-size:13px;color:#7892ad;text-align:center}
+.hidden{display:none!important}
+.result-screen{
+ position:fixed;
+ inset:0;
+ z-index:10;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ background:#173c77dd;
+}
+.result-card{
+ background:linear-gradient(145deg,#fff,#fff5cb);
+ border:5px solid #ffdc68;
+ border-radius:30px;
+ padding:35px 22px;
+ text-align:center;
+ width:min(520px,100%);
+ box-shadow:0 15px 60px #0005;
+ animation:pop .5s ease;
+}
+.result-card h1{color:#e9a51c}
+@keyframes pop{
+ from{transform:scale(.6);opacity:0}
+ to{transform:scale(1);opacity:1}
+}
+.win-star{font-size:70px;color:#ffbd32}
+@media(max-width:550px){
+ main{padding:12px}
+ .panel{padding:15px}
+ .choice{min-height:125px;font-size:30px}
+ .auto-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">⭐ 1/2 CHALLENGE</div>
+ <div class="header-info">🏆 BEST: <span id="best">0</span> / 40</div>
+</header>
+
+<main>
+ <section class="panel top">
+  <h1>1/2 CHALLENGE</h1>
+  <div class="subtitle">40 TIMES IN A ROW!</div>
+
+  <div class="progress">
+   <span id="current">0</span><span style="font-size:35px"> / 40</span>
+  </div>
+
+  <div class="odds" id="odds">CLEAR CHANCE: 1 / 1,099,511,627,776</div>
+
+  <div class="bar">
+   <div class="bar-inner" id="bar"></div>
+  </div>
+
+  <div class="status" id="status">赤か青を選んでスタート！</div>
+
+  <div class="choices">
+   <button class="choice red" id="redBtn" onclick="play('RED')">
+    🔴 RED
+    <small>赤を予想する</small>
+   </button>
+   <button class="choice blue" id="blueBtn" onclick="play('BLUE')">
+    🔵 BLUE
+    <small>青を予想する</small>
+   </button>
+  </div>
+
+  <p class="note">正解すると1つ進む！不正解だと0からやり直し！</p>
+ </section>
+
+ <section class="panel">
+  <h2 class="auto-title">⚡ AUTO PLAY</h2>
+
+  <label class="toggle">
+   <input type="checkbox" id="autoEnabled">
+   自動プレイを有効にする
+  </label>
+
+  <div class="auto-grid">
+   <div class="field">
+    <label>自動で進める回数（最大30回）</label>
+    <input id="autoCount" type="number" min="1" max="30" value="10">
+   </div>
+
+   <div class="field">
+    <label>どこまで進んだら停止する？</label>
+    <select id="autoTarget">
+     <option value="5">5回成功したら停止</option>
+     <option value="10">10回成功したら停止</option>
+     <option value="15">15回成功したら停止</option>
+     <option value="20">20回成功したら停止</option>
+     <option value="25">25回成功したら停止</option>
+     <option value="30">30回成功したら停止</option>
+     <option value="35">35回成功したら停止</option>
+     <option value="40" selected>40回成功したら停止（クリア）</option>
+    </select>
+   </div>
+  </div>
+
+  <button class="primary" id="autoBtn" onclick="toggleAuto()">▶ 自動プレイ開始</button>
+  <p class="note" id="autoStatus">自動プレイは停止中です。</p>
+ </section>
+
+ <section class="panel" style="text-align:center">
+  <h2>📘 RULE</h2>
+  <p>① 赤か青のどちらかを予想する。</p>
+  <p>② 50%の確率で正解・不正解が決まる。</p>
+  <p>③ 正解すると連続成功数が1増える。</p>
+  <p>④ 不正解だと連続成功数が0に戻る。</p>
+  <p>⑤ 40回連続成功でゲームクリア！</p>
+  <button class="secondary" onclick="resetGame()">ゲームをリセット</button>
+ </section>
+</main>
+
+<div class="result-screen hidden" id="victory">
+ <div class="result-card">
+  <div class="win-star">🏆</div>
+  <h1>CONGRATULATIONS!</h1>
+  <h2>40 TIMES SUCCESS!</h2>
+  <p>40回連続正解！</p>
+  <p>あなたは1/2 CHALLENGEをクリアしました！</p>
+  <button class="primary" onclick="newGame()">もう一度挑戦する！</button>
+ </div>
+</div>
+
+<script>
+let progress=0;
+let best=Number(localStorage.getItem("halfBest"))||0;
+let autoRunning=false;
+let autoTimer=null;
+let autoDone=0;
+let autoLimit=10;
+let target=40;
+
+const $=id=>document.getElementById(id);
+
+function chanceText(){
+ const remaining=40-progress;
+ const denominator=Math.pow(2,remaining);
+ return "CLEAR CHANCE: 1 / "+denominator.toLocaleString("en-US");
+}
+
+function update(){
+ $("current").textContent=progress;
+ $("best").textContent=best;
+ $("odds").textContent=chanceText();
+ $("bar").style.width=(progress/40*100)+"%";
+ $("redBtn").disabled=autoRunning;
+ $("blueBtn").disabled=autoRunning;
+}
+
+function play(choice){
+ if(progress>=40||autoRunning)return;
+ const outcome=Math.random()<0.5?"RED":"BLUE";
+ if(choice===outcome){
+  progress++;
+  $("status").textContent="🎉 正解！ "+outcome+"！";
+  $("status").style.color="#18a86d";
+  if(progress>best){
+   best=progress;
+   localStorage.setItem("halfBest",best);
+  }
+ }else{
+  progress=0;
+  $("status").textContent="❌ 不正解！ "+outcome+"！ 0から再挑戦！";
+  $("status").style.color="#e74b61";
+ }
+ update();
+ if(progress>=40){
+  stopAuto();
+  $("victory").classList.remove("hidden");
+ }
+}
+
+function toggleAuto(){
+ if(autoRunning){
+  stopAuto();
+  return;
+ }
+ if(!$("autoEnabled").checked){
+  $("autoStatus").textContent="先に自動プレイを有効にしてください。";
+  return;
+ }
+ let n=Number($("autoCount").value);
+ if(!Number.isInteger(n)||n<1||n>30){
+  $("autoStatus").textContent="回数は1～30で設定してください。";
+  return;
+ }
+ autoLimit=n;
+ target=Number($("autoTarget").value);
+ autoDone=0;
+ autoRunning=true;
+ $("autoBtn").textContent="■ 自動プレイ停止";
+ $("status").textContent="自動プレイ中...";
+ $("autoStatus").textContent="自動プレイ実行中：0 / "+autoLimit;
+ $("redBtn").disabled=true;
+ $("blueBtn").disabled=true;
+ autoTimer=setInterval(()=>{
+  if(!autoRunning)return;
+  // 予想色をランダムに選択する
+  const guess=Math.random()<0.5?"RED":"BLUE";
+  const outcome=Math.random()<0.5?"RED":"BLUE";
+  autoDone++;
+  if(guess===outcome){
+   progress++;
+   $("status").textContent="⚡ AUTO SUCCESS!";
+   $("status").style.color="#18a86d";
+   if(progress>best){
+    best=progress;
+    localStorage.setItem("halfBest",best);
+   }
+  }else{
+   progress=0;
+   $("status").textContent="AUTO MISS! 0から再挑戦";
+   $("status").style.color="#e74b61";
+  }
+  update();
+  $("autoStatus").textContent="自動プレイ実行中："+autoDone+" / "+autoLimit;
+  if(progress>=40){
+   stopAuto();
+   $("victory").classList.remove("hidden");
+   return;
+  }
+  if(progress>=target){
+   stopAuto();
+   $("autoStatus").textContent="設定した目標に到達しました！";
+   return;
+  }
+  if(autoDone>=autoLimit){
+   stopAuto();
+   $("autoStatus").textContent="設定した自動回数が終了しました。";
+  }
+ },500);
+}
+
+function stopAuto(){
+ autoRunning=false;
+ clearInterval(autoTimer);
+ autoTimer=null;
+ $("autoBtn").textContent="▶ 自動プレイ開始";
+ $("redBtn").disabled=false;
+ $("blueBtn").disabled=false;
+ if($("autoStatus").textContent.includes("実行中")){
+  $("autoStatus").textContent="自動プレイを停止しました。";
+ }
+}
+
+function resetGame(){
+ stopAuto();
+ progress=0;
+ $("status").textContent="赤か青を選んでスタート！";
+ $("status").style.color="#20365b";
+ $("victory").classList.add("hidden");
+ $("autoStatus").textContent="自動プレイは停止中です。";
+ update();
+}
+
+function newGame(){
+ resetGame();
+}
+
+update();
+</script>
+</body>
+</html>
